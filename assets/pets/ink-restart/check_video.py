@@ -1,10 +1,16 @@
 from pathlib import Path
 import cv2,numpy as np,json,runpy,sys
 from PIL import Image,ImageDraw
-P=Path(__file__).resolve().parent
-m=runpy.run_path(str(P.parents[3]/'tools/prepare-ink-pet-fresh.py'))
-name=sys.argv[1];out=P/name;out.mkdir(exist_ok=True)
-cap=cv2.VideoCapture(str(P/(name+'.mp4')));fps=cap.get(cv2.CAP_PROP_FPS);n=int(cap.get(cv2.CAP_PROP_FRAME_COUNT));w=int(cap.get(3));h=int(cap.get(4))
+root = Path(__file__).resolve().parent
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: python check_video.py path/to/video.mp4")
+video = Path(sys.argv[1]).resolve()
+if video.suffix.lower() != '.mp4' or not video.is_file():
+    raise SystemExit(f"MP4 file not found: {video}")
+P, name = video.parent, video.stem
+m=runpy.run_path(str(root.parents[2]/'tools/prepare-ink-pet-fresh.py'))
+out=P/name;out.mkdir(exist_ok=True)
+cap=cv2.VideoCapture(str(video));fps=cap.get(cv2.CAP_PROP_FPS);n=int(cap.get(cv2.CAP_PROP_FRAME_COUNT));w=int(cap.get(3));h=int(cap.get(4))
 assert n>0, name
 picks=set(np.linspace(0,n-1,16,dtype=int).tolist());tiles=[];rows=[];first=None;last=None;prev=None;diff=[];plate=[]
 for i in range(n):
